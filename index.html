@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星核实验场 · Hilbert</title>
+  <meta name="description" content="Hilbert 的 50 关弹弓物理小游戏：星核被木结构挡住，打中木头让它倒塌砸中星核。">
+  <meta name="author" content="Hilbert">
+  <meta name="theme-color" content="#05060d">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://star-core-lab.pages.dev/">
+  <meta property="og:site_name" content="Hilbert">
+  <meta property="og:title" content="星核实验场 · Hilbert">
+  <meta property="og:description" content="50 关原创弹弓物理小游戏，星核被木结构挡住，要打塌木头砸中它。">
+  <meta property="og:url" content="https://star-core-lab.pages.dev/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/arcade.css">
+</head>
+<body class="arcade-page">
+  <header class="arcade-top">
+    <a class="arcade-back" href="https://hilbert-blog.pages.dev/"><span aria-hidden="true">←</span> Hilbert 主页</a>
+    <div class="arcade-brand"><span class="arcade-mark" aria-hidden="true">✦</span> Hilbert <span class="arcade-sep">/</span> 星核实验场</div>
+    <div class="arcade-actions">
+      <button class="arcade-button" type="button" data-open-levels>关卡 <span data-progress-count>0</span><span class="arcade-dim">/ 50</span></button>
+      <button class="arcade-button" type="button" data-restart>重开</button>
+    </div>
+  </header>
+
+  <main class="arcade-main">
+    <div class="arcade-intro">
+      <div>
+        <p class="arcade-kicker">STAR CORE LAB · 50 LEVELS</p>
+        <h1>星核实验场</h1>
+      </div>
+      <div class="arcade-level-badge">LEVEL <strong data-level-num>01</strong><span>/ 50</span></div>
+    </div>
+
+    <div class="arcade-hud" aria-live="polite">
+      <span class="arcade-level-name" data-level-name>第一次发射</span>
+      <span>剩余核心 <strong data-shots>3</strong></span>
+      <span class="arcade-status" data-status>先打中木头，让它倒塌砸星核</span>
+    </div>
+
+    <div class="arcade-stage">
+      <canvas id="arcade-canvas" aria-label="星核实验场：拖动核心，先打木头，击碎星核"></canvas>
+      <div class="arcade-overlay" data-overlay hidden>
+        <p class="arcade-kicker" data-overlay-kicker>LEVEL CLEAR</p>
+        <h2 data-overlay-title>星核击碎</h2>
+        <p class="arcade-overlay-text" data-overlay-text></p>
+        <div class="arcade-overlay-actions">
+          <button class="arcade-button is-primary" type="button" data-overlay-main>下一关</button>
+          <button class="arcade-button" type="button" data-overlay-retry>再试一次</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="arcade-rule">球自身弹力很小，不会乱弹。星核放在木塔顶上：打中木塔让它倒塌，星核会掉下来。</p>
+    <p class="arcade-hint" data-hint>打塌木塔，让上面的星核掉下来。</p>
+
+    <div class="arcade-controls">
+      <button class="arcade-button" type="button" data-prev>← 上一关</button>
+      <span class="arcade-tip">打塌木塔；共 3 发。</span>
+      <button class="arcade-button" type="button" data-next>下一关 →</button>
+    </div>
+  </main>
+
+  <div class="level-modal" data-level-modal hidden>
+    <div class="level-modal-panel" role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
+      <header class="level-modal-header">
+        <div>
+          <p class="arcade-kicker">SELECT LEVEL</p>
+          <h2 id="level-modal-title">选择关卡</h2>
+        </div>
+        <button class="level-modal-close" type="button" data-close-levels aria-label="关闭关卡选择">×</button>
+      </header>
+      <div class="level-grid" data-level-grid></div>
+      <p class="level-modal-note">已通关 <span data-completed-count>0</span> / 50 · 所有关卡都可以直接进入</p>
+    </div>
+  </div>
+
+  <footer class="arcade-footer">
+    <span>✦ HILBERT / STAR CORE LAB</span>
+    <span>ORIGINAL CANVAS GAME · 50 LEVELS</span>
+  </footer>
+
+  <script src="assets/arcade.js" defer></script>
+</body>
+</html>
