@@ -529,3 +529,130 @@ body.arcade-page::after {
     gap: 6px;
   }
 }
+
+/* ---------- 击碎星核：念头按钮 ---------- */
+.idea-button {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.idea-button[hidden] {
+  display: none;
+}
+
+.idea-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- 五关独立风格 ---------- */
+body.arcade-page[data-style="vhs"] {
+  --bg: #0b0410;
+  --surface: rgba(30, 8, 30, 0.72);
+  --ink: #ffe9ff;
+  --ink-soft: #f0c8ff;
+  --muted: #c08fc8;
+  --faint: #7c5a84;
+  --line: rgba(255, 120, 255, 0.16);
+  --line-strong: rgba(255, 120, 255, 0.32);
+  --accent: #ff5ad8;
+  --accent-soft: #ff9be8;
+  --accent-wash: rgba(255, 90, 216, 0.1);
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(255, 40, 200, 0.2), transparent 52%),
+    radial-gradient(ellipse at 10% 80%, rgba(40, 220, 255, 0.14), transparent 55%),
+    #0b0410;
+}
+
+body.arcade-page[data-style="vhs"] #arcade-canvas {
+  filter: hue-rotate(290deg) saturate(1.5) contrast(1.05);
+}
+
+body.arcade-page[data-style="zoo"] {
+  --bg: #fdf3e7;
+  --surface: #fff8ef;
+  --ink: #3b2b26;
+  --ink-soft: #5c463d;
+  --muted: #82695e;
+  --faint: #aa8f82;
+  --line: rgba(90, 55, 40, 0.16);
+  --line-strong: rgba(90, 55, 40, 0.3);
+  --accent: #e07a5f;
+  --accent-soft: #f2a48b;
+  --accent-wash: rgba(224, 122, 95, 0.1);
+  background:
+    radial-gradient(ellipse at 80% 8%, rgba(150, 220, 190, 0.35), transparent 55%),
+    radial-gradient(ellipse at 12% 85%, rgba(255, 190, 170, 0.35), transparent 55%),
+    #fdf3e7;
+}
+
+body.arcade-page[data-style="zoo"] #arcade-canvas {
+  filter: hue-rotate(105deg) saturate(0.9) brightness(1.06);
+}
+
+body.arcade-page[data-style="wuxia"] {
+  --bg: #efe5d2;
+  --surface: #f7efdf;
+  --ink: #2a2119;
+  --ink-soft: #4a3a2c;
+  --muted: #6d5a48;
+  --faint: #9b8772;
+  --line: rgba(70, 50, 30, 0.18);
+  --line-strong: rgba(70, 50, 30, 0.32);
+  --accent: #8c3b2e;
+  --accent-soft: #b55a45;
+  --accent-wash: rgba(140, 59, 46, 0.08);
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(120, 90, 60, 0.16), transparent 55%),
+    radial-gradient(ellipse at 10% 85%, rgba(80, 60, 40, 0.12), transparent 55%),
+    #efe5d2;
+}
+
+body.arcade-page[data-style="wuxia"] #arcade-canvas {
+  filter: sepia(0.55) contrast(1.08);
+}
+
+body.arcade-page[data-style="excel"] {
+  --bg: #f1f6f0;
+  --surface: #ffffff;
+  --ink: #1d2b1f;
+  --ink-soft: #35503a;
+  --muted: #5d7562;
+  --faint: #8aa08d;
+  --line: rgba(30, 80, 40, 0.16);
+  --line-strong: rgba(30, 80, 40, 0.3);
+  --accent: #217346;
+  --accent-soft: #3e9e68;
+  --accent-wash: rgba(33, 115, 70, 0.08);
+  background-color: #f1f6f0;
+  background-image:
+    linear-gradient(rgba(33, 115, 70, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33, 115, 70, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+body.arcade-page[data-style="excel"] #arcade-canvas {
+  filter: grayscale(0.35) hue-rotate(75deg) brightness(1.12);
+}
+
+body.arcade-page[data-style="zoo"] .level-modal-panel,
+body.arcade-page[data-style="wuxia"] .level-modal-panel,
+body.arcade-page[data-style="excel"] .level-modal-panel {
+  background: var(--surface);
+}
+
+body.arcade-page[data-style="excel"] .arcade-intro h1,
+body.arcade-page[data-style="excel"] .arcade-level-name {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+body.arcade-page[data-style="wuxia"] .arcade-intro h1,
+body.arcade-page[data-style="wuxia"] .arcade-level-name {
+  font-family: var(--font-serif);
+}
+
+body.arcade-page[data-style="zoo"] .arcade-intro h1,
+body.arcade-page[data-style="zoo"] .arcade-level-name {
+  font-family: var(--font-rounded, var(--font-sans));
+}

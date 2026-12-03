@@ -12,7 +12,8 @@
   const STORAGE_KEY = 'hilbert-star-core-progress-v1';
 
   const S = (x, y, w, h, extra = {}) => ({ x, y, w, h, ...extra });
-  const T = (x, y, extra = {}) => ({ x, y, r: 30, ...extra });
+  const T = (x, y, extra = {}) => ({ x, y, r: 30, visible: true, fake: false, ...extra });
+  const D = (x, y, extra = {}) => ({ x, y, r: 26, visible: true, fake: true, ...extra });
   const P = (ax, ay, bx, by, r = 27) => ({ a: { x: ax, y: ay, r }, b: { x: bx, y: by, r } });
   const M = (x, y, r, strength) => ({ x, y, r, strength });
   const TR = (x, y, w, h) => ({ x, y, w, h });
@@ -20,234 +21,82 @@
     id,
     name,
     hint,
+    style: 'cosmic',
     shots: 3,
     gravity: 0.55,
     wind: [0, 0],
     target: T(900, 260),
+    decoys: [],
     blocks: [],
     portals: [],
     magnets: [],
     trampolines: [],
+    switches: [],
+    reveal: null,
+    bulletTime: false,
     ...opts,
   });
 
   const LEVELS = [
-    L(1, '第一次发射', '星核在木塔上；打塌木塔让它掉下来。'),
-    L(2, '越过山丘', '低处的方块只是风景。', {
-      target: T(900, 240),
-      blocks: [S(620, 500, 340, 26)],
-    }),
-    L(3, '高塔', '从塔顶上方绕过去。', {
-      target: T(900, 190),
-      blocks: [S(780, 370, 240, 26), S(820, 300, 160, 24)],
-    }),
-    L(4, '窄门', '从两根柱子之间穿过去。', {
-      target: T(980, 320),
-      blocks: [S(700, 430, 28, 180), S(820, 430, 28, 180)],
-    }),
-    L(5, '风起', '风会替你多飞一段。', {
-      target: T(1000, 260),
-      wind: [0.012, 0],
-    }),
-    L(6, '逆风', '逆风时，把角度抬高。', {
-      target: T(900, 280),
-      wind: [-0.018, 0],
-    }),
-    L(7, '轻一点', '这里的重力很轻。', {
-      target: T(1000, 220),
-      gravity: 0.28,
-    }),
-    L(8, '重一点', '这里的重力很重。', {
-      target: T(900, 300),
-      gravity: 0.65,
-    }),
-    L(9, '弹床', '借弹床把核心送上去。', {
-      target: T(950, 150),
-      trampolines: [TR(650, 500, 240, 24)],
-    }),
-    L(10, '双弹床', '两次反弹，够不够？', {
-      target: T(1020, 160),
-      trampolines: [TR(520, 500, 180, 22), TR(780, 430, 180, 22)],
-    }),
-    L(11, '门 I', '门后才是靶场。', {
-      target: T(1000, 240),
-      portals: [P(600, 400, 930, 330)],
-    }),
-    L(12, '门 II', '先穿过上面的门。', {
-      target: T(980, 180),
-      portals: [P(620, 430, 960, 280)],
-    }),
-    L(13, '门后', '别被门的位置骗了。', {
-      target: T(860, 430),
-      portals: [P(620, 380, 840, 500)],
-    }),
-    L(14, '环形门', '门是双向的。', {
-      target: T(1000, 350),
-      portals: [P(650, 500, 950, 420)],
-    }),
-    L(15, '折跃', '让核心折跃一次。', {
-      target: T(900, 200),
-      portals: [P(600, 360, 940, 260)],
-    }),
-    L(16, '门与塔', '先穿门，再越塔。', {
-      target: T(980, 220),
-      blocks: [S(760, 350, 200, 26)],
-      portals: [P(620, 400, 950, 310)],
-    }),
-    L(17, '错位', '门的两端不在同一高度。', {
-      target: T(1000, 300),
-      portals: [P(600, 300, 960, 300)],
-    }),
-    L(18, '双门', '两对门，选一条路。', {
-      target: T(1000, 200),
-      portals: [P(600, 420, 940, 480), P(700, 300, 980, 260)],
-    }),
-    L(19, '穿墙', '墙后面有门。', {
-      target: T(900, 300),
-      blocks: [S(780, 300, 30, 250)],
-      portals: [P(600, 420, 930, 360)],
-    }),
-    L(20, '最后一扇门', '门会把你送到星核旁边。', {
-      target: T(980, 260),
-      portals: [P(620, 400, 960, 300)],
-    }),
-    L(21, '磁场', '磁场会改变轨迹。', {
-      target: T(900, 260),
-      magnets: [M(750, 350, 180, 0.65)],
-    }),
-    L(22, '绕行', '让磁力帮你拐弯。', {
-      target: T(980, 220),
-      magnets: [M(800, 400, 220, 0.8)],
-    }),
-    L(23, '引力井', '靠近，再被甩出去。', {
-      target: T(1000, 300),
-      magnets: [M(850, 420, 240, 0.9)],
-    }),
-    L(24, '双星', '两个磁场，别被吸住。', {
-      target: T(950, 200),
-      magnets: [M(720, 360, 170, 0.6), M(900, 400, 170, 0.7)],
-    }),
-    L(25, '磁暴', '磁力比平时更强。', {
-      target: T(1000, 260),
-      magnets: [M(850, 350, 260, 1.1)],
-    }),
-    L(26, '磁铁与塔', '先绕过塔，再靠近星核。', {
-      target: T(980, 220),
-      blocks: [S(760, 500, 220, 26)],
-      magnets: [M(820, 380, 200, 0.8)],
-    }),
-    L(27, '吸过去', '星核就在磁力尽头。', {
-      target: T(900, 320),
-      magnets: [M(800, 420, 200, 0.9)],
-    }),
-    L(28, '反弹', '磁力也能当弹弓。', {
-      target: T(1000, 180),
-      magnets: [M(800, 300, 200, 0.7)],
-    }),
-    L(29, '弯曲', '直线在这里不存在。', {
-      target: T(1000, 280),
-      magnets: [M(850, 400, 260, 0.8)],
-    }),
-    L(30, '黑洞', '别靠得太近。', {
-      target: T(1020, 300),
-      magnets: [M(900, 400, 180, 1.4)],
-    }),
-    L(31, '移动靶', '星核在动，等它慢下来。', {
-      target: T(900, 240, { move: { axis: 'x', amp: 70, speed: 1.2, phase: 0 } }),
-    }),
-    L(32, '移动墙', '墙会上下移动。', {
-      target: T(980, 240),
-      blocks: [S(800, 360, 160, 24, { move: { axis: 'y', amp: 60, speed: 1.1, phase: 0 } })],
-    }),
-    L(33, '电梯', '看准电梯的高度。', {
-      target: T(950, 220),
-      blocks: [S(780, 400, 180, 24, { move: { axis: 'y', amp: 70, speed: 1.2, phase: 0.6 } })],
-    }),
-    L(34, '钟摆', '在摆动中找空隙。', {
-      target: T(1000, 260),
-      blocks: [S(820, 380, 140, 24, { move: { axis: 'x', amp: 100, speed: 1.1, phase: 0 } })],
-    }),
-    L(35, '弹簧阵', '连续的弹床。', {
-      target: T(1000, 150),
-      trampolines: [TR(520, 500, 180, 22), TR(780, 430, 180, 22)],
-    }),
-    L(36, '弹床与门', '弹起来，再进门。', {
-      target: T(1000, 180),
-      trampolines: [TR(650, 500, 220, 24)],
-      portals: [P(700, 350, 960, 280)],
-    }),
-    L(37, '弹床与磁铁', '反弹后让磁场接管。', {
-      target: T(980, 200),
-      trampolines: [TR(600, 500, 220, 24)],
-      magnets: [M(850, 350, 180, 0.6)],
-    }),
-    L(38, '移动的星核', '它会左右逃。', {
-      target: T(900, 260, { move: { axis: 'x', amp: 100, speed: 1.6, phase: 1 } }),
-    }),
-    L(39, '窄缝', '从移动的缝隙里过去。', {
-      target: T(980, 260),
+    L(1, '第一枪', '星核在木墙后面。球弹力小，抬高一点，让它越过墙。', {
+      style: 'cosmic',
+      target: T(930, 250),
       blocks: [
-        S(760, 360, 140, 24, { move: { axis: 'y', amp: 50, speed: 1.4, phase: 0 } }),
-        S(900, 320, 140, 24, { move: { axis: 'y', amp: 60, speed: 1.2, phase: 1.4 } }),
+        S(760, 360, 28, 250),
+        S(820, 520, 220, 24),
+        S(700, 450, 80, 18),
       ],
     }),
-    L(40, '动态迷宫', '门、墙、靶都在动。', {
-      target: T(1000, 220, { move: { axis: 'y', amp: 35, speed: 1.1, phase: 0.3 } }),
-      portals: [P(620, 400, 950, 300)],
-      blocks: [S(780, 500, 200, 26, { move: { axis: 'x', amp: 60, speed: 1.3, phase: 0 } })],
-    }),
-    L(41, '风与门', '风把你吹进门。', {
-      target: T(1000, 240),
-      wind: [0.018, 0],
-      portals: [P(620, 420, 960, 320)],
-    }),
-    L(42, '磁与风', '风会干扰磁场。', {
-      target: T(980, 260),
-      wind: [0.016, 0],
-      magnets: [M(800, 380, 180, 0.7)],
-    }),
-    L(43, '门与床', '先弹，再折跃。', {
-      target: T(1000, 160),
-      trampolines: [TR(600, 500, 220, 24)],
-      portals: [P(750, 380, 970, 260)],
-    }),
-    L(44, '三重奏', '风、磁、门一起上。', {
-      target: T(1000, 220),
-      wind: [0.012, 0],
-      magnets: [M(810, 390, 180, 0.65)],
-      portals: [P(620, 420, 960, 300)],
-    }),
-    L(45, '反向风', '这次风从右边来。', {
-      target: T(900, 280),
-      wind: [-0.02, 0],
-    }),
-    L(46, '低重力门', '轻重力下的门。', {
-      target: T(1000, 200),
-      gravity: 0.3,
-      portals: [P(620, 430, 960, 300)],
-    }),
-    L(47, '移动靶与磁', '追着星核，还要绕开磁井。', {
-      target: T(950, 240, { move: { axis: 'x', amp: 70, speed: 1.3, phase: 0 } }),
-      magnets: [M(820, 400, 180, 0.7)],
-    }),
-    L(48, '玻璃墙', '先打碎玻璃。', {
-      target: T(960, 300),
-      blocks: [S(820, 260, 30, 160, { kind: 'breakable' }), S(860, 260, 30, 160, { kind: 'breakable' })],
-    }),
-    L(49, '玻璃和门', '门后还有一层玻璃。', {
-      target: T(1000, 260),
-      portals: [P(620, 420, 940, 300)],
-      blocks: [S(900, 240, 30, 160, { kind: 'breakable' })],
-    }),
-    L(50, '最后一关', '所有奇怪的东西都来了。', {
-      target: T(1000, 240),
-      wind: [0.01, 0],
-      magnets: [M(800, 400, 180, 0.6)],
-      portals: [P(620, 420, 960, 300)],
-      trampolines: [TR(600, 500, 220, 20)],
+
+    L(2, '让子弹飞', '飞行中按「念头」：慢镜头 + 拐弯。', {
+      style: 'vhs',
+      bulletTime: true,
+      target: T(980, 210),
       blocks: [
-        S(760, 360, 160, 24, { move: { axis: 'y', amp: 50, speed: 1.2, phase: 0 } }),
-        S(900, 240, 30, 150, { kind: 'breakable' }),
+        S(760, 380, 26, 230),
+        S(820, 300, 180, 20),
+      ],
+    }),
+
+    L(3, '仿制品', '这是假的。打中「验真节点」，真星核才会现身。', {
+      style: 'zoo',
+      target: T(940, 240, { visible: false }),
+      decoys: [
+        D(940, 320, { label: '仿制品', clue: '这是假的。真品被锁住了，去打验真节点。' }),
+      ],
+      switches: [
+        S(640, 430, 56, 56, { kind: 'switch', label: '验真' }),
+      ],
+      reveal: { type: 'switch', count: 1, hint: '打中验真节点，真星核才会现身' },
+      blocks: [
+        S(800, 500, 160, 22),
+        S(900, 430, 120, 20),
+      ],
+    }),
+
+    L(4, '三选一', '三个星核，只有一个是真的。打碎假的，它会给你一句线索。', {
+      style: 'wuxia',
+      slots: [T(820, 300), T(960, 300), T(1100, 300)],
+      visible: true,
+      blocks: [
+        S(790, 500, 80, 20),
+        S(930, 500, 80, 20),
+        S(1070, 500, 80, 20),
+      ],
+    }),
+
+    L(5, '#REF!', '#REF! 不是星核。打中「修复公式」节点，真值才会出现。', {
+      style: 'excel',
+      target: T(880, 240, { visible: false }),
+      decoys: [
+        D(880, 320, { label: '#REF!', clue: '#REF! 不是星核。修复公式。' }),
+      ],
+      switches: [
+        S(760, 450, 56, 56, { kind: 'switch', label: '修复公式' }),
+      ],
+      reveal: { type: 'switch', count: 1, hint: '打中「修复公式」节点，真星核才会出现' },
+      blocks: [
+        S(840, 500, 200, 22),
       ],
     }),
   ];
@@ -273,6 +122,7 @@
     restart: document.querySelector('[data-restart]'),
     prev: document.querySelector('[data-prev]'),
     next: document.querySelector('[data-next]'),
+    idea: document.querySelector('[data-idea]'),
   };
 
   let currentIndex = 0;
@@ -280,6 +130,9 @@
   let levelTime = 0;
   let shots = 3;
   let woodHits = 0;
+  let switchHits = 0;
+  let ideaUsed = false;
+  let slowFrames = 0;
   let state = 'aim';
   let ball = null;
   let dragging = false;
@@ -331,8 +184,17 @@
     if (els.levelNum) els.levelNum.textContent = String(level.id).padStart(2, '0');
     if (els.levelName) els.levelName.textContent = level.name;
     if (els.shots) els.shots.textContent = String(shots);
-    if (els.hint) els.hint.textContent = level.hint;
+    if (els.hint) updateHint();
     updateProgressText();
+  }
+
+  function updateHint() {
+    if (!els.hint) return;
+    let text = level.hint;
+    if (level.reveal && switchHits < level.reveal.count) {
+      text += ` · 验真 ${switchHits}/${level.reveal.count}`;
+    }
+    els.hint.textContent = text;
   }
 
   function applyMotion() {
@@ -364,55 +226,63 @@
     shotTime = 0;
     trail = [];
     particles = [];
+    switchHits = 0;
+    ideaUsed = false;
+    slowFrames = 0;
+    level.decoys = level.decoys || [];
+    level.switches = level.switches || [];
+    level.reveal = level.reveal || null;
+
+    if (level.slots && level.slots.length) {
+      const slots = level.slots.map((slot) => ({ ...slot }));
+      const realIndex = Math.floor(Math.random() * slots.length);
+      if (slots.length === 3) {
+        const clues =
+          realIndex === 0
+            ? ['真品不在中间。', '真品在最左边。']
+            : realIndex === 1
+              ? ['真品不在两边。', '真品在中间。']
+              : ['真品不在中间。', '真品在最右边。'];
+        level.target = { ...slots[realIndex], fake: false, visible: true };
+        level.decoys = slots
+          .filter((_, index) => index !== realIndex)
+          .map((slot, index) => ({
+            ...slot,
+            fake: true,
+            visible: true,
+            label: '仿制品',
+            clue: clues[index] || '真品不在你打的地方。',
+          }));
+      } else {
+        level.target = { ...slots[realIndex], fake: false, visible: !level.hidden };
+      }
+    }
+
+    level.target = level.target || T(900, 260);
+    level.target.fake = false;
+    level.target.visible = level.target.visible !== false;
+    level.decoys = level.decoys.map((decoy) => ({ ...decoy, fake: true, visible: true }));
+
     for (const block of level.blocks) {
       block.baseX = block.baseX ?? block.x;
       block.baseY = block.baseY ?? block.y;
-      block.wood = block.kind !== 'breakable';
+      block.wood = block.kind !== 'breakable' && block.kind !== 'switch';
       block.sleeping = true;
       block.vx = 0;
       block.vy = 0;
     }
-    level.target.baseX = level.target.x;
-    level.target.baseY = level.target.y;
-    level.target.vy = 0;
-
-    if (level.target.move) {
-      const coverWidth = 240;
-      level.blocks.push({
-        x: level.target.baseX - coverWidth / 2,
-        y: level.target.baseY - 84,
-        w: coverWidth,
-        h: 18,
-        kind: 'wood',
-        wood: true,
-        cover: true,
-        verticalOnly: true,
-        sleeping: true,
-        vx: 0,
-        vy: 0,
-      });
-    } else {
-      const tx = level.target.baseX;
-      const starBottom = level.target.baseY + level.target.r;
-      const towerHeight = WORLD.ground - starBottom;
-      const rows = Math.max(2, Math.min(4, Math.round(towerHeight / 90)));
-      const rowH = towerHeight / rows;
-      for (let i = 0; i < rows; i += 1) {
-        level.blocks.push({
-          x: tx - 34,
-          y: starBottom + i * rowH,
-          w: 68,
-          h: rowH - 1,
-          kind: 'wood',
-          wood: true,
-          sleeping: true,
-          vx: 0,
-          vy: 0,
-        });
-      }
+    for (const sw of level.switches) {
+      level.blocks.push({ ...sw, kind: 'switch', wood: false, fixed: true, sleeping: false, vx: 0, vy: 0 });
     }
 
-    applyMotion();
+    level.target.baseX = level.target.x;
+    level.target.baseY = level.target.y;
+    document.body.dataset.style = level.style || 'cosmic';
+    if (els.idea) {
+      els.idea.hidden = !level.bulletTime;
+      els.idea.disabled = false;
+    }
+
     resetBall();
     updateHUD();
     hideOverlay();
@@ -429,11 +299,13 @@
     };
     state = 'aim';
     woodHits = 0;
+    ideaUsed = false;
+    slowFrames = 0;
     settleFrames = 0;
     shotTime = 0;
     portalCooldown = 0;
     trail = [];
-    setStatus('拖动核心：球弹力小，先找木头');
+    setStatus('拖动核心：球弹力小，找结构');
     updateHUD();
   }
 
@@ -451,8 +323,8 @@
       els.overlayTitle.textContent = '星核击碎';
       els.overlayText.textContent =
         currentIndex === LEVELS.length - 1
-          ? '50 关全部完成。你已经把奇怪的方式都试了一遍。'
-          : '这一关过了。下一关会有新的奇怪东西。';
+          ? '五关试玩完成。真假星核都见过了。'
+          : '这一关过了。下一关换个风格。';
       els.overlayMain.textContent = currentIndex === LEVELS.length - 1 ? '回到关卡选择' : '下一关';
       els.overlayMain.dataset.action = currentIndex === LEVELS.length - 1 ? 'levels' : 'next';
     } else {
@@ -510,7 +382,9 @@
     ball.vy = (WORLD.slingY - ball.y) * LAUNCH_POWER;
     shots -= 1;
     woodHits = 0;
-    for (const block of level.blocks) block.chainTouched = false;
+    ideaUsed = false;
+    slowFrames = 0;
+    if (els.idea) els.idea.disabled = false;
     state = 'fly';
     shotTime = 0;
     settleFrames = 0;
@@ -556,6 +430,10 @@
     }
 
     const speed = Math.hypot(ball.vx, ball.vy);
+    if (block.kind === 'switch') {
+      hitSwitch(block);
+      return true;
+    }
     if (block.kind === 'breakable' && speed > 2.2) {
       const index = level.blocks.indexOf(block);
       if (index >= 0) level.blocks.splice(index, 1);
@@ -629,12 +507,60 @@
   }
 
   function checkTarget() {
-    const dx = ball.x - level.target.x;
-    const dy = ball.y - level.target.y;
-    const radius = ball.r + level.target.r;
-    if (dx * dx + dy * dy <= radius * radius) {
-      winLevel();
+    if (level.target.visible) {
+      const dx = ball.x - level.target.x;
+      const dy = ball.y - level.target.y;
+      const radius = ball.r + level.target.r;
+      if (dx * dx + dy * dy <= radius * radius) {
+        winLevel();
+        return;
+      }
     }
+    for (let index = level.decoys.length - 1; index >= 0; index -= 1) {
+      const decoy = level.decoys[index];
+      if (!decoy.visible) continue;
+      const dx = ball.x - decoy.x;
+      const dy = ball.y - decoy.y;
+      const radius = ball.r + decoy.r;
+      if (dx * dx + dy * dy <= radius * radius) {
+        shatterDecoy(index);
+        return;
+      }
+    }
+  }
+
+  function shatterDecoy(index) {
+    const decoy = level.decoys.splice(index, 1)[0];
+    if (!decoy) return;
+    spawnBurst(decoy.x, decoy.y, 'rgba(190, 120, 255, 0.85)', 22);
+    setStatus(decoy.clue || '这是假的。');
+    if (level.reveal && level.reveal.type === 'decoy') {
+      switchHits += 1;
+      updateHint();
+      if (switchHits >= level.reveal.count) revealTarget();
+    }
+  }
+
+  function revealTarget() {
+    if (level.target.visible) return;
+    level.target.visible = true;
+    setStatus('真星核出现了 ✦');
+    spawnBurst(level.target.x, level.target.y, '#ffd166', 28);
+    updateHint();
+  }
+
+  function hitSwitch(block) {
+    const index = level.blocks.indexOf(block);
+    if (index >= 0) level.blocks.splice(index, 1);
+    switchHits += 1;
+    spawnBurst(block.x + block.w / 2, block.y + block.h / 2, '#8be28b', 18);
+    setStatus(
+      level.reveal && switchHits >= level.reveal.count
+        ? '验真完成，真星核出现了'
+        : `验真节点 ${switchHits}/${level.reveal ? level.reveal.count : 1}`
+    );
+    updateHint();
+    if (level.reveal && switchHits >= level.reveal.count) revealTarget();
   }
 
   function bounceGround() {
@@ -652,6 +578,7 @@
   }
 
   function blockHitsTarget(block) {
+    if (!level.target.visible) return false;
     if (Math.hypot(block.vx, block.vy) < 1.2) return false;
     const closestX = clamp(level.target.x, block.x, block.x + block.w);
     const closestY = clamp(level.target.y, block.y, block.y + block.h);
@@ -676,31 +603,17 @@
     return false;
   }
 
-  function targetSupported() {
-    const bottom = level.target.y + level.target.r;
-    if (bottom >= WORLD.ground - 0.6) return true;
-    for (const block of level.blocks) {
-      if (
-        Math.abs(block.y - bottom) <= 5 &&
-        level.target.x > block.x - 6 &&
-        level.target.x < block.x + block.w + 6
-      ) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   function updateBlocks(dt) {
     if (state === 'win' || state === 'fail') return;
 
     for (const block of level.blocks) {
+      if (block.fixed) continue;
       if (block.sleeping && !blockSupported(block)) block.sleeping = false;
     }
 
     const awake = [];
     for (const block of level.blocks) {
-      if (block.sleeping) continue;
+      if (block.fixed || block.sleeping) continue;
       block.vy += level.gravity * 0.85 * dt;
       if (!block.verticalOnly) block.x += block.vx * dt;
       block.y += block.vy * dt;
@@ -762,19 +675,6 @@
       }
     }
 
-    if (!level.target.move) {
-      if (targetSupported()) {
-        level.target.vy = 0;
-      } else {
-        level.target.vy += level.gravity * 0.9 * dt;
-        level.target.y += level.target.vy * dt;
-        if (level.target.y + level.target.r >= WORLD.ground) {
-          level.target.y = WORLD.ground - level.target.r;
-          winLevel();
-          return;
-        }
-      }
-    }
   }
 
   function updatePhysics(dt) {
@@ -1033,6 +933,23 @@
 
   function drawBlocks() {
     for (const block of level.blocks) {
+      if (block.kind === 'switch') {
+        ctx.save();
+        ctx.shadowColor = 'rgba(130, 255, 170, 0.7)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(90, 220, 130, 0.32)';
+        ctx.strokeStyle = 'rgba(160, 255, 190, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(block.x, block.y, block.w, block.h);
+        ctx.strokeRect(block.x, block.y, block.w, block.h);
+        ctx.shadowBlur = 0;
+        ctx.font = '10px "SF Mono", Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(210, 255, 220, 0.9)';
+        ctx.fillText(block.label || '验真', block.x + block.w / 2, block.y - 7);
+        ctx.restore();
+        continue;
+      }
       const breakable = block.kind === 'breakable';
       const wood = Boolean(block.wood);
       const moving = Boolean(block.move);
@@ -1081,6 +998,7 @@
   }
 
   function drawTarget() {
+    if (!level.target.visible) return;
     const target = level.target;
     const pulse = 1 + Math.sin(levelTime * 3.2) * 0.06;
     const r = target.r * pulse;
@@ -1115,6 +1033,43 @@
     ctx.arc(target.x, target.y, r * 2.7, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 190, 90, 0.04)';
     ctx.fill();
+  }
+
+  function drawDecoys() {
+    for (const decoy of level.decoys) {
+      if (!decoy.visible) continue;
+      const r = decoy.r;
+      ctx.save();
+      ctx.translate(decoy.x, decoy.y);
+      ctx.rotate(Math.sin(levelTime * 1.8) * 0.08);
+      ctx.shadowColor = 'rgba(200, 110, 255, 0.8)';
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(120, 60, 180, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(215, 150, 255, 0.85)';
+      ctx.setLineDash([3, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, -r * 0.2);
+      ctx.lineTo(r * 0.5, r * 0.2);
+      ctx.moveTo(-r * 0.3, r * 0.5);
+      ctx.lineTo(r * 0.3, -r * 0.5);
+      ctx.strokeStyle = 'rgba(255, 170, 255, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = '11px "SF Mono", Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(230, 180, 255, 0.85)';
+      ctx.fillText(decoy.label || '仿制品', decoy.x, decoy.y - r - 12);
+      ctx.restore();
+    }
   }
 
   function drawSling() {
@@ -1197,16 +1152,32 @@
     drawTrampolines();
     drawBlocks();
     drawTarget();
+    drawDecoys();
     drawTrajectory();
     drawSling();
     drawBall();
     drawParticles();
   }
 
+  function activateIdea() {
+    if (!level.bulletTime || state !== 'fly' || ideaUsed) return;
+    ideaUsed = true;
+    slowFrames = 80;
+    ball.vx *= 0.92;
+    ball.vy -= 7;
+    if (els.idea) els.idea.disabled = true;
+    setStatus('让子弹飞一会儿…');
+    spawnBurst(ball.x, ball.y, 'rgba(190, 240, 255, 0.85)', 12);
+  }
+
   function frame(now) {
     if (!lastTime) lastTime = now;
-    const dt = Math.min(2.2, (now - lastTime) / 16.667 || 1);
+    let dt = Math.min(2.2, (now - lastTime) / 16.667 || 1);
     lastTime = now;
+    if (slowFrames > 0) {
+      dt *= 0.3;
+      slowFrames -= 1;
+    }
     if (!els.levelModal || els.levelModal.hidden) {
       updatePhysics(dt);
       draw();
@@ -1283,6 +1254,7 @@
     });
   }
   if (els.restart) els.restart.addEventListener('click', () => loadLevel(0, true));
+  if (els.idea) els.idea.addEventListener('click', activateIdea);
   if (els.prev) els.prev.addEventListener('click', goPrev);
   if (els.next) els.next.addEventListener('click', goNext);
   if (els.overlayRetry) els.overlayRetry.addEventListener('click', () => loadLevel(currentIndex, true));
@@ -1296,6 +1268,11 @@
   }
 
   document.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      activateIdea();
+      return;
+    }
     if (event.key === 'Escape') {
       closeLevels();
       return;
