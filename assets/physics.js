@@ -32,12 +32,16 @@
       this.blocks = level.blocks.map(b => block(b.id, b.x, b.y, b.w, b.h, b.hp, b.kind, b.fixed));
       this.cores = level.cores.map(c => ({ ...c, broken: false }));
       this.core = this.cores[0];
+      this.shields = level.shield ? level.shield.centers.map(center => ({
+        center, w: level.shield.width, h: level.shield.h, y: level.shield.y,
+      })) : [];
       this.ball = null;
       this.shots = level.shots;
       this.used = 0;
       this.state = 'aim';
       this.events = [];
       this.time = 0;
+      this.moveShields();
       this.quiet = 0;
       this.shotTime = 0;
       this.accumulator = 0;
@@ -102,10 +106,17 @@
         if (ball.bounces > 6) this.ball = null;
       }
     }
+    moveShields() {
+      const s = this.level.shield;
+      if (!s) return;
+      const offset = s.travel * Math.sin(this.time * 2 * Math.PI / s.period + s.phase);
+      for (const rect of this.shields) rect.x = rect.center + offset - rect.w / 2;
+    }
     tick() {
       const dt = STEP;
       this.time += dt;
       if (this.state === 'fail') return;
+      this.moveShields();
       // Iterate until the whole unsupported stack wakes, independent of array order.
       for (let pass = 0; pass < this.blocks.length; pass++) {
         let changed = false;
@@ -176,6 +187,13 @@
           this.rebound(ball, nx, ny, ball.vx * nx + ball.vy * ny, surface);
         }
         if (!this.ball) break;
+        // Once through the exit, a bank shot can cross the rail freely.
+        if (this.level.shield && ball.y + ball.r < this.level.shield.y) ball.cleared = true;
+        if (!ball.cleared && this.shields.some(rect => contact(ball, rect))) {
+          this.events.push({ type: 'absorbed', x: ball.x, y: ball.y });
+          this.ball = null;
+          break;
+        }
         for (const b of [...this.blocks]) {
           if (b.dead) continue;
           const hit = contact(ball, b);

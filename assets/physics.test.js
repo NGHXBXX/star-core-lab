@@ -169,10 +169,15 @@ test('页面重置不叠加关卡按钮监听，取消捕获不发射', () => {
   }
   const document = element('document');
   document.querySelector = element;
+  document.body = { prepend() {} };
+  document.createElement = tag => ({ ...element(tag), append() {}, style: {}, getContext: () => new Proxy(context, {
+    get: (target, name) => name === "createImageData" ? (w, h) => ({ data: new Uint8ClampedArray(w*h*4) })
+      : name === "createRadialGradient" ? target.createLinearGradient : target[name],
+  }) });
   document.getElementById = () => element('canvas');
   const window = element('window');
   window.matchMedia = () => ({ matches: false }); window.devicePixelRatio = 1;
-  const sandbox = { document, window, CoreLevels: require('./levels.js'), CorePhysics: { ...P, Game: CountGame },
+  const sandbox = { document, window, innerWidth: 400, innerHeight: 700, CoreLevels: require('./levels.js'), CorePhysics: { ...P, Game: CountGame },
     localStorage: { getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); } },
     ResizeObserver: class { observe() {} }, requestAnimationFrame() {} };
   vm.runInNewContext(readFileSync(require.resolve('./arcade.js'), 'utf8'), sandbox);
@@ -201,4 +206,31 @@ test('页面重置不叠加关卡按钮监听，取消捕获不发射', () => {
   next.fire('click'); assert.equal(game.level.id, 35);
   level.fire('click', { target: { closest: () => ({ dataset: { level: '50' } }) } });
   game.state = 'win'; next.fire('click'); assert.equal(game.level.id, 50);
+});
+test('横移屏障只拦截出膛球，扣一发并允许重试', () => {
+  const g = new P.Game();
+  for (let i = 0; i < 245; i++) g.tick();
+  g.launch(22, 72);
+  assert.equal(settle(g).filter(e => e.type === 'absorbed').length, 1);
+  assert.equal(g.state, 'aim');
+  assert.equal(g.shots, 3);
+  assert.equal(g.blocks.find(b => b.id === 'weak').hp, 24);
+  g.launch(0, 60);
+  Object.assign(g.ball, { x: 100, y: 470, vy: 500 });
+  g.tick();
+  assert.ok(g.ball.cleared);
+  Object.assign(g.ball, { x: g.shields[0].x + 20, y: 505 });
+  g.tick();
+  assert.ok(g.ball);
+});
+test('各关屏障全程留在场内，双屏障之间可通过整颗球', () => {
+  for (const level of require('./levels').levels) {
+    const g = new P.Game(level);
+    for (let i = 0; i < 600; i++) {
+      g.tick();
+      for (const s of g.shields) assert.ok(s.x >= 0 && s.x + s.w <= P.WORLD.w);
+      const [a, b] = g.shields;
+      if (b) assert.ok(b.x - (a.x + a.w) > 24);
+    }
+  }
 });

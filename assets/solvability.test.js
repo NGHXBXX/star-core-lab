@@ -10,10 +10,14 @@ function settle(g) {
   }
   assert.fail(`level ${g.level.id}: shot did not settle`);
 }
+function timedLaunch(g, [dx, dy, wait = 0]) {
+  for (let i = 0; i < wait; i++) g.tick();
+  return g.launch(dx, dy);
+}
 function replay(level, shots) {
   const g = new Game(level);
-  for (const [dx, dy] of shots) {
-    assert.ok(g.launch(dx, dy), `level ${level.id}: invalid shot`);
+  for (const shot of shots) {
+    assert.ok(timedLaunch(g, shot), `level ${level.id}: invalid shot`);
     settle(g);
     if (g.state === 'win') break;
   }
@@ -35,6 +39,7 @@ function search(level) {
       for (let angle = -80; angle <= 80; angle += 1) {
         const rad = angle * Math.PI / 180;
         const shot = [Number((Math.sin(rad) * power).toFixed(4)), Number((Math.cos(rad) * power).toFixed(4))];
+        shot.push(level.solution[n]?.[2] || 0);
         const g = replay(level, [...shots, shot]);
         if (g.state === 'win') return [...shots, shot];
         const s = score(g);
@@ -67,7 +72,7 @@ test('50 configurations: bounds, unique structures, themes and static stability'
 test('bank routes are physical: opening single banks and later five/six-impact trajectories', () => {
   for (const id of [2,3,4,5,7,10,11,16,18,24,29,41,49]) {
     const l = levels[id - 1], g = new Game(l);
-    g.launch(...l.solution[0]);
+    timedLaunch(g, l.solution[0]);
     let impacts = 0;
     for (let t = 0; t < 2000; t++) {
       g.tick();
@@ -95,7 +100,7 @@ for (const id of [14, 27, 34, 39, 42, 47, 50]) {
     // These maps now have bank-shot shortcuts; retain a real partial-hit shot
     // rather than assuming the optimal recorded solution must take two shots.
     const first = l.partial || l.solution[0];
-    assert.ok(g.launch(...first)); settle(g);
+    assert.ok(timedLaunch(g, first)); settle(g);
     assert.notEqual(g.state, 'win');
     assert.ok(g.cores.some(c => c.broken), 'partial shot must really break a core');
     assert.ok(g.cores.some(c => !c.broken));

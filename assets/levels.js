@@ -103,7 +103,7 @@
   maps.forEach(([targets, reflectors, spans = []], i) => {
     const id = i + 2;
     levels.push({ id, name: names[Math.floor(i / 5) % names.length], theme: Math.floor((id - 1) / 5),
-      shots: Math.min(7, targets.length + 2), cores: targets.map(([x, y]) => core(x, y, 18)),
+      shots: Math.max(2, targets.length + (id <= 15 ? 1 : id <= 40 ? 0 : -1)), cores: targets.map(([x, y]) => core(x, y, 18)),
       blocks: [...reflectors.map((r, n) => stone(`mirror-${n}`, ...r)),
         ...spans.map((r, n) => b(`span-${n}`, ...r, 24, 'weak'))], solution: [] });
   });
@@ -112,8 +112,28 @@
     const l = levels[id - 1], span = l.blocks.find(o => o.kind === 'weak');
     l.blocks.push(b('route-weight', span.x + span.w - 30, span.y - 24, 30, 24, 240, 'weight'));
   }
-  levels.forEach((l, i) => { l.solution = solutions[i]; });
-  for (const [id, shot] of [[14,[-40,45]], [27,[-40,65]], [39,[-40,45]], [47,[-40,40]]]) {
+  // Deterministic launch delays in 120 Hz ticks, measured from each ready state.
+  const waits = [
+    [0], [528], [530], [256], [530], [503], [240], [240], [240], [240],
+    [228], [225], [228], [228], [475], [344], [365], [138], [348], [118],
+    [325], [326], [133], [105], [333], [105], [318], [128], [313], [390],
+    [90,315], [94], [85], [280,105], [280], [80], [85,355], [90], [105], [110,298],
+    [65], [235,95], [88], [92,208], [305], [219], [83], [78,190], [214], [128,78],
+  ];
+  // Reflectors end at y=480. Keep the moving shields between them and the sling.
+  levels.forEach((l, i) => {
+    const chapter = l.theme;
+    const twin = l.id > 15;
+    l.shield = {
+      y: 506, h: 10, width: i === 0 ? 56 : twin ? 68 + 4 * chapter : 72 + 8 * chapter,
+      centers: i === 0 ? [115] : twin ? [112, 288] : [200],
+      travel: i === 0 ? 72 : twin ? 57 : 145,
+      period: 4.6 - chapter * .23, phase: -Math.PI / 2,
+    };
+    l.guide = 14 - chapter;
+    l.solution = solutions[i].map((shot, n) => [...shot, waits[i][n]]);
+  });
+  for (const [id, shot] of [[14,[-40,45,475]], [27,[-40,65,183]], [39,[-40,45,145]], [47,[-20,65,82]]]) {
     levels[id - 1].partial = shot;
   }
   return { themes, levels };
